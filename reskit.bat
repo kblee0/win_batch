@@ -390,63 +390,76 @@ pause
 goto :eof
 
 :mainmenu_23
-set PIDKEY=
-set PIDKEY01=3HYJN-9KG99-F8VG9-V3DT8-JFMHV
-set PIDKEY02=Y9NF9-M2QWD-FF6RJ-QJW36-RRF2T
-set PIDKEY03=W62NQ-267QR-RTF74-PF2MH-JQMTH
-set PIDKEY04=3NMDC-G7C3W-68RGP-CB4MH-4CXCH
-set PIDKEY05=H8DN8-Y2YP3-CR9JT-DHDR9-C7GP3
-set PIDKEY06=2QCNB-RMDKJ-GC8PB-7QGQV-7QTQJ
-set PIDKEY07=F2VNW-MW8TT-K622Q-4D96H-PWJ8X
-set PIDKEY08=GVG6N-6WCHH-K2MVP-RQ78V-3J7GJ
-set PIDKEY09=WNFMR-HK4R7-7FJVM-VQ3JC-76HF6
-set PIDKEY10=GBNHB-B2G3Q-G42YB-3MFC2-7CJCX
-set PIDKEY99=XXXXX-XXXXX-XXXXX-XXXXX-XXXXX
+set "Office16Standard2024VL_MAK_AE=GVG6N-6WCHH-K2MVP-RQ78V-3J7GJ"
+set "Office16Standard2021R_Retail=HXNXB-J4JGM-TCF44-2X2CV-FJVVH"
+set "Office16Standard2021VL_MAK_AE=2CJN4-C9XK2-HFPQ6-YH498-82TXH"
+set "Office16StandardSPLA2021VL_MAK_AE=BQWDW-NJ9YF-P7Y79-H6DCT-MKQ9C"
+set "Office16Standard2019R_Retail=NDGVM-MD27H-2XHVC-KDDX2-YKP74"
+set "Office16Standard2019VL_MAK_AE=NT3V6-XMBK7-Q66MF-VMKR4-FC33M"
+set "Office16StandardR_Retail=2FPWN-4H6CM-KD8QQ-8HCHC-P9XYW"
+set "Office16StandardVL_MAK=WHGMQ-JNMGT-MDQVF-WDR69-KQBWC"
+set "Office16O365ProPlusR_Subscription2=H8DN8-Y2YP3-CR9JT-DHDR9-C7GP3"
+set "Office16ProPlus2024R_Retail=VWCNX-7FKBD-FHJYG-XBR4B-88KC6"
+set "Office16ProPlus2024VL_MAK_AE=4YV2J-VNG7W-YGTP3-443TK-TF8CP"
+set "Office16ProPlus2021R_Retail=8WXTP-MN628-KY44G-VJWCK-C7PCF"
+set "Office16ProPlus2021VL_MAK_AE=RNHJY-DTFXW-HW9F8-4982D-MD2CW"
+set "Office16ProPlusSPLA2021VL_MAK_AE=JRJNJ-33M7C-R73X3-P9XF7-R9F6M"
+set "Office16ProPlus2019R_Retail=BN4XJ-R9DYY-96W48-YK8DM-MY7PY"
+set "Office16ProPlus2019VL_MAK_AE=T8YBN-4YV3X-KK24Q-QXBD7-T3C63"
+set "Office16ProPlusR_Retail=GM43N-F742Q-6JDDK-M622J-J8GDV"
+set "Office16ProPlusVL_MAK=FNVK8-8DVCJ-F7X3J-KGVQB-RC2QY"
+set "Office16O365AppsBasicR_Subscription=3HYJN-9KG99-F8VG9-V3DT8-JFMHV"
+set "Office16O365BusinessR_SubTest=Y9NF9-M2QWD-FF6RJ-QJW36-RRF2T"
+set "Office16O365HomePremR_SubTest1=3NMDC-G7C3W-68RGP-CB4MH-4CXCH"
+set "Office16O365SmallBusPremR_Subscription2=2QCNB-RMDKJ-GC8PB-7QGQV-7QTQJ"
 
-echo.
-echo * Office 365
-echo 1) O365AppsBasicRetail     %PIDKEY01%
-echo 2) O365BusinessRetail      %PIDKEY02%
-echo 3) O365EduCloudRetail      %PIDKEY03%
-echo 4) O365HomePremRetail      %PIDKEY04%
-echo 5) O365ProPlusRetail       %PIDKEY05%
-echo 6) O365SmallBusPremRetail  %PIDKEY06%
-echo.
-echo * Office 2024
-echo 7) ProjectStd2024Volume    %PIDKEY07%
-echo 8) Standard2024Volume      %PIDKEY08%
-echo --------------------------------------------------------
-echo 9) ProjectPro2024Volume    %PIDKEY09%
-echo 10) VisioPro2024Volume     %PIDKEY10%
-echo.
-echo 99) 사용자 직접 변경
-echo.
+echo Office Product를 확인하고 있습니다.
+set "o16c2r="
+set "HOOK_PATH="
+set "INSTALL_PATH="
+for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\15.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
+IF EXIST "%INSTALL_PATH%\ospp.vbs" (
+    SET "HOOK_PATH=%INSTALL_PATH%"
+    SET "OSPP=%INSTALL_PATH%\ospp.vbs"
+)
 
-set /P "PIDKEYNUM=오피스 제품을 선택하세요? "
-if "%PIDKEYNUM%" geq "1" if "%PIDKEYNUM%" leq "9" set "PIDKEYNUM=0%PIDKEYNUM%"
-call set PIDKEY=%%PIDKEY%PIDKEYNUM%%%
+set "INSTALL_PATH="
+for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
+IF EXIST "%INSTALL_PATH%\ospp.vbs" (
+    SET "HOOK_PATH=%INSTALL_PATH%"
+    SET "OSPP=%INSTALL_PATH%\ospp.vbs"
+)
 
-IF "%PIDKEY%" == "" (
-    echo 오피스 제품이 선택 되지 않았습니다.
+set "INSTALL_PATH="
+for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\ClickToRun" /v InstallPath 2^>nul') do set "INSTALL_PATH=%%b"
+IF EXIST "%INSTALL_PATH%\root\Office16\ospp.vbs" (
+    SET "HOOK_PATH=%INSTALL_PATH%\root\vfs\System"
+    SET "OSPP=%INSTALL_PATH%\root\Office16\ospp.vbs"
+    SET "o16c2r=1"
+)
+
+IF NOT DEFINED OSPP (
+    echo "설치된 Office가 없습니다."
     pause
     goto :eof
 )
 
-set "HOOK_PATH="
-set "INSTALL_PATH="
-for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\15.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
-IF DEFINED INSTALL_PATH IF EXIST "%INSTALL_PATH%\*Picker.dll" SET "HOOK_PATH=%INSTALL_PATH%"
-echo HOOK_PATH %HOOK_PATH%
+for /f "tokens=2 delims=," %%A in ('cscript //nologo "%OSPP%" /dstatus ^| findstr /b /c:"LICENSE NAME:"') do for /f "tokens=1 delims= " %%B in ("%%A") do set "OFCLIC_NAME=%%B"
+CALL set "PIDKEY=%%%OFCLIC_NAME%%%"
 
-set "INSTALL_PATH="
-for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
-IF DEFINED INSTALL_PATH IF EXIST "%INSTALL_PATH%\*Picker.dll" SET "HOOK_PATH=%INSTALL_PATH%"
-echo HOOK_PATH %HOOK_PATH%
+IF NOT DEFINED PIDKEY (
+    echo %OFCLIC_NAME% 에 대한 Product Key를 찾을 수 없습니다.
+    SET /P "PIDKEY=Product Key를 입력하세요: "
+)
 
-set "INSTALL_PATH="
-for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\ClickToRun" /v InstallPath 2^>nul') do set "INSTALL_PATH=%%b"
-IF DEFINED INSTALL_PATH IF EXIST "%INSTALL_PATH%\root\Licenses16\ProPlus*.xrm-ms" SET "HOOK_PATH=%INSTALL_PATH%\root\vfs\System"
-echo HOOK_PATH %HOOK_PATH%
+echo.
+echo Product Name: [%OFCLIC_NAME%]
+echo Office Hook : [%HOOK_PATH%]
+echo Product Key : [%PIDKEY%]
+echo.
+
+if exist "%HOOK_PATH%\sppcs.dll" del "%HOOK_PATH%\sppcs.dll"
+if exist "%HOOK_PATH%\sppc.dll" del "%HOOK_PATH%\sppc.dll"
 
 mklink "%HOOK_PATH%\sppcs.dll" "%windir%\System32\sppc.dll"
 powershell -Command ^
@@ -551,17 +564,14 @@ bABlAEkAbgBmAG8AAAAAACQABAAAAFQAcgBhAG4AcwBsAGEAdABpAG8AbgAAAAAACQTkBAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'))^
 "
 
-reg add HKCU\Software\Microsoft\Office\16.0\Common\Licensing\Resiliency /v "TimeOfLastHeartbeatFailure" /t REG_SZ /d "2040-01-01T00:00:00Z" /f
-
-if %PIDKEYNUM% equ 22 goto :eof
+IF DEFINED o16c2r reg add HKCU\Software\Microsoft\Office\16.0\Common\Licensing\Resiliency /v "TimeOfLastHeartbeatFailure" /t REG_SZ /d "2040-01-01T00:00:00Z" /f
 
 echo.
-CHOICE /C yn /M "PIDKEY를 %PIDKEY% 로 변경하시겠습니까? "
+CHOICE /C yn /M "Product Key를 %PIDKEY% 로 변경하시겠습니까? "
 if %errorlevel% equ 1 (
     echo.
-    if exist "%ProgramFiles%\Microsoft Office\root\Office16\OSPP.VBS" echo cscript "%ProgramFiles%\Microsoft Office\root\Office16\OSPP.VBS" /inpkey:%PIDKEY%
-    if exist "%ProgramFiles%\Microsoft Office\Office16\OSPP.VBS" echo cscript "%ProgramFiles%\Microsoft Office\Office16\OSPP.VBS" /inpkey:%PIDKEY%
+    cscript "%OSPP%" /inpkey:%PIDKEY%
 )
-
 pause
+
 goto :eof
