@@ -432,10 +432,26 @@ IF "%PIDKEY%" == "" (
     goto :eof
 )
 
-mklink "%ProgramFiles%\Microsoft Office\root\vfs\System\sppcs.dll" "%windir%\System32\sppc.dll"
+set "HOOK_PATH="
+set "INSTALL_PATH="
+for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\15.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
+IF DEFINED INSTALL_PATH IF EXIST "%INSTALL_PATH%\*Picker.dll" SET "HOOK_PATH=%INSTALL_PATH%"
+echo HOOK_PATH %HOOK_PATH%
+
+set "INSTALL_PATH="
+for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
+IF DEFINED INSTALL_PATH IF EXIST "%INSTALL_PATH%\*Picker.dll" SET "HOOK_PATH=%INSTALL_PATH%"
+echo HOOK_PATH %HOOK_PATH%
+
+set "INSTALL_PATH="
+for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\ClickToRun" /v InstallPath 2^>nul') do set "INSTALL_PATH=%%b"
+IF DEFINED INSTALL_PATH IF EXIST "%INSTALL_PATH%\root\Licenses16\ProPlus*.xrm-ms" SET "HOOK_PATH=%INSTALL_PATH%\root\vfs\System"
+echo HOOK_PATH %HOOK_PATH%
+
+mklink "%HOOK_PATH%\sppcs.dll" "%windir%\System32\sppc.dll"
 powershell -Command ^
 "^
-$p=[Environment]::ExpandEnvironmentVariables('%ProgramFiles%\Microsoft Office\root\vfs\System\sppc.dll'); ^
+$p=[Environment]::ExpandEnvironmentVariables('%HOOK_PATH%\sppc.dll'); ^
 [System.IO.File]::WriteAllBytes($p, [Convert]::FromBase64String('^
 TVqQAAMAAAAEAAAA//8AALgAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAA4fug4AtAnNIbgBTM0hVGhpcyBwcm9ncmFtIGNhbm5v^
 dCBiZSBydW4gaW4gRE9TIG1vZGUuDQ0KJAAAAAAAAABQRQAAZIYHAG9C8GUAAAAAAAAAAPAALiILAgIqAAIAAAAeAAAAAAAA+RAAAAAQAAAAAJIxAgAAAAAQAAAAAgAA^
