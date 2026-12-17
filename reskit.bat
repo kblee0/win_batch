@@ -420,23 +420,24 @@ set "o16c2r="
 set "HOOK_PATH="
 set "INSTALL_PATH="
 for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\15.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
-IF EXIST "%INSTALL_PATH%\ospp.vbs" (
+IF EXIST "%INSTALL_PATH%\*Picker.dll" (
     SET "HOOK_PATH=%INSTALL_PATH%"
     SET "OSPP=%INSTALL_PATH%\ospp.vbs"
 )
 
 set "INSTALL_PATH="
 for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
-IF EXIST "%INSTALL_PATH%\ospp.vbs" (
+IF EXIST "%INSTALL_PATH%\*Picker.dll" (
     SET "HOOK_PATH=%INSTALL_PATH%"
     SET "OSPP=%INSTALL_PATH%\ospp.vbs"
 )
 
 set "INSTALL_PATH="
 for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\ClickToRun" /v InstallPath 2^>nul') do set "INSTALL_PATH=%%b"
-IF EXIST "%INSTALL_PATH%\root\Office16\ospp.vbs" (
+IF EXIST "%INSTALL_PATH%\root\Licenses16\ProPlus*.xrm-ms" (
     SET "HOOK_PATH=%INSTALL_PATH%\root\vfs\System"
-    SET "OSPP=%INSTALL_PATH%\root\Office16\ospp.vbs"
+    IF EXIST "%INSTALL_PATH%\root\Office16\ospp.vbs" SET "OSPP=%INSTALL_PATH%\root\Office16\ospp.vbs"
+    IF EXIST "%INSTALL_PATH%\Office16\ospp.vbs" SET "OSPP=%INSTALL_PATH%\Office16\ospp.vbs"
     SET "o16c2r=1"
 )
 
