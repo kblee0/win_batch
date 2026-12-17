@@ -447,7 +447,9 @@ IF NOT DEFINED OSPP (
     goto :eof
 )
 
-for /f "tokens=5 delims=_ " %%A IN ('cscript //nologo "%OSPP%" /dstatus ^| findstr /b /c:"LICENSE NAME:"') do set "OFCLIC_NAME=%%A"
+for /f "tokens=5 delims=_ " %%A IN ('cscript //nologo "%OSPP%" /dstatus ^| findstr /r /c:"^LICENSE NAME:.*Standard"') do set "OFCLIC_NAME=%%A"
+for /f "tokens=5 delims=_ " %%A IN ('cscript //nologo "%OSPP%" /dstatus ^| findstr /r /c:"^LICENSE NAME:.*ProPlus"') do set "OFCLIC_NAME=%%A"
+for /f "tokens=5 delims=_ " %%A IN ('cscript //nologo "%OSPP%" /dstatus ^| findstr /r /c:"^LICENSE NAME:.*O365"') do set "OFCLIC_NAME=%%A"
 CALL set "PIDKEY=%%%OFCLIC_NAME%%%"
 
 IF NOT DEFINED PIDKEY (
