@@ -446,7 +446,7 @@ IF NOT DEFINED OSPP (
     goto :eof
 )
 
-for /f "tokens=5 delims=_ " %%A IN ('cscript "%OSPP%" /dstatus ^| findstr /b /c:"LICENSE NAME:"') do set "OFCLIC_NAME=%%A"
+for /f "tokens=5 delims=_ " %%A IN ('cscript //nologo "%OSPP%" /dstatus ^| findstr /b /c:"LICENSE NAME:"') do set "OFCLIC_NAME=%%A"
 CALL set "PIDKEY=%%%OFCLIC_NAME%%%"
 
 IF NOT DEFINED PIDKEY (
@@ -573,6 +573,12 @@ CHOICE /C yn /M "Product Key를 %PIDKEY% 로 변경하시겠습니까? "
 if %errorlevel% equ 1 (
     echo.
     cscript "%OSPP%" /inpkey:%PIDKEY%
+) else (
+    echo.
+    echo Product Key를 변경하려면 아래 명령을 관리자 권한으로 실행하세요.
+    echo.
+    echo cscript "%OSPP%" /inpkey:%PIDKEY%
+    echo.
 )
 pause
 
