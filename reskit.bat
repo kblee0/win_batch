@@ -446,7 +446,7 @@ IF NOT DEFINED OSPP (
     goto :eof
 )
 
-for /f "tokens=2 delims=," %%A in ('cscript //nologo "%OSPP%" /dstatus ^| findstr /b /c:"LICENSE NAME:"') do for /f "tokens=1 delims= " %%B in ("%%A") do for /F "tokens=1 delims=_" %%C in ("%%B") do set "OFCLIC_NAME=%%C"
+for /f "tokens=5 delims=_ " %%A IN ('cscript "%OSPP%" /dstatus ^| findstr /b /c:"LICENSE NAME:"') do set "OFCLIC_NAME=%%A"
 CALL set "PIDKEY=%%%OFCLIC_NAME%%%"
 
 IF NOT DEFINED PIDKEY (
