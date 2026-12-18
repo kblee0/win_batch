@@ -420,26 +420,19 @@ set "o16c2r="
 set "HOOK_PATH="
 set "INSTALL_PATH="
 for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\15.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
-IF EXIST "%INSTALL_PATH%\*Picker.dll" (
-    SET "HOOK_PATH=%INSTALL_PATH%"
-    SET "OSPP=%INSTALL_PATH%\ospp.vbs"
-)
+IF EXIST "%INSTALL_PATH%\*Picker.dll" SET "HOOK_PATH=%INSTALL_PATH%"
 
 set "INSTALL_PATH="
 for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\16.0\Common\InstallRoot" /v Path 2^>nul') do set "INSTALL_PATH=%%b"
-IF EXIST "%INSTALL_PATH%\*Picker.dll" (
-    SET "HOOK_PATH=%INSTALL_PATH%"
-    SET "OSPP=%INSTALL_PATH%\ospp.vbs"
-)
+IF EXIST "%INSTALL_PATH%\*Picker.dll" SET "HOOK_PATH=%INSTALL_PATH%"
 
 set "INSTALL_PATH="
 for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Office\ClickToRun" /v InstallPath 2^>nul') do set "INSTALL_PATH=%%b"
 IF EXIST "%INSTALL_PATH%\root\Licenses16\ProPlus*.xrm-ms" (
     SET "HOOK_PATH=%INSTALL_PATH%\root\vfs\System"
-    IF EXIST "%INSTALL_PATH%\root\Office16\ospp.vbs" SET "OSPP=%INSTALL_PATH%\root\Office16\ospp.vbs"
-    IF EXIST "%INSTALL_PATH%\Office16\ospp.vbs" SET "OSPP=%INSTALL_PATH%\Office16\ospp.vbs"
     SET "o16c2r=1"
 )
+IF DEFINED INSTALL_PATH for /f "delims=" %%a in ('where /r "%INSTALL_PATH%" ospp.vbs 2^>nul') do SET "OSPP=%%a"
 
 IF NOT DEFINED OSPP (
     echo "설치된 Office가 없습니다."
@@ -447,10 +440,10 @@ IF NOT DEFINED OSPP (
     goto :eof
 )
 
-for /f "tokens=5 delims=_ " %%A IN ('cscript //nologo "%OSPP%" /dstatus ^| findstr /r /c:"^LICENSE NAME:.*Standard"') do set "OFCLIC_NAME=%%A"
-for /f "tokens=5 delims=_ " %%A IN ('cscript //nologo "%OSPP%" /dstatus ^| findstr /r /c:"^LICENSE NAME:.*ProPlus"') do set "OFCLIC_NAME=%%A"
-for /f "tokens=5 delims=_ " %%A IN ('cscript //nologo "%OSPP%" /dstatus ^| findstr /r /c:"^LICENSE NAME:.*O365"') do set "OFCLIC_NAME=%%A"
-CALL set "PIDKEY=%%%OFCLIC_NAME%%%"
+set "PIDKEY="
+for /f "tokens=5 delims=_ " %%A IN ('cscript /nologo "%OSPP%" /dstatus ^| findstr /b /c:"LICENSE NAME:" ^| findstr /l "Standard ProPlus O365"') do set "OFCLIC_NAME=%%A"
+
+IF DEFINED OFCLIC_NAME CALL set "PIDKEY=%%%OFCLIC_NAME%%%"
 
 IF NOT DEFINED PIDKEY (
     echo %OFCLIC_NAME% 에 대한 Product Key를 찾을 수 없습니다.
