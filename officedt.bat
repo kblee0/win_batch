@@ -4,27 +4,27 @@ setlocal EnableDelayedExpansion
 
 cd /d "%~dp0"
 
-set "MODE=%~1"
-set "PROD_ID=%~2"
+set "COMMAND=%~1"
+set "PRODID=%~2"
 
-set "ProPlusRetail=Office Professional Plus 2016,N3QMM-GKDT3-JQGX6-7X3MQ-4GBG3,1,Current"
-set "ProPlus2019Volume=Office Professional Plus 2019 - Volume,T8YBN-4YV3X-KK24Q-QXBD7-T3C63,1,PerpetualVL2019"
-set "ProPlus2019Retail=Office Professional Plus 2019,BN4XJ-R9DYY-96W48-YK8DM-MY7PY,1,Current"
-set "ProPlus2021Volume=Office LTSC Professional Plus 2021 - Volume,RNHJY-DTFXW-HW9F8-4982D-MD2CW,1,PerpetualVL2021"
-set "ProPlus2021Retail=Office LTSC Professional Plus 2021,8WXTP-MN628-KY44G-VJWCK-C7PCF,1,Current"
-set "Standard2021Volume=Office LTSC Standard 2021 - Volume,2CJN4-C9XK2-HFPQ6-YH498-82TXH,1,PerpetualVL2021"
-set "ProPlus2024Volume=Office LTSC Professional Plus 2024 - Volume,4YV2J-VNG7W-YGTP3-443TK-TF8CP,1,PerpetualVL2024"
-set "ProPlus2024Retail=Office LTSC Professional Plus 2024,VWCNX-7FKBD-FHJYG-XBR4B-88KC6,1,Current"
-set "Standard2024Volume=Office LTSC Standard 2024 - Volume,GVG6N-6WCHH-K2MVP-RQ78V-3J7GJ,1,PerpetualVL2024"
-set "O365AppsBasicRetail=Microsoft 365 Apps Basic,3HYJN-9KG99-F8VG9-V3DT8-JFMHV,1,Current"
-set "O365BusinessRetail=Microsoft 365 Apps for business,Y9NF9-M2QWD-FF6RJ-QJW36-RRF2T,1,Current"
-set "O365ProPlusRetail=Microsoft 365 Apps for enterprise,H8DN8-Y2YP3-CR9JT-DHDR9-C7GP3,1,Current"
-set "O365SmallBusPremRetail=Microsoft 365 Small Business Premium,2QCNB-RMDKJ-GC8PB-7QGQV-7QTQJ,1,Current"
-set "ProjectPro2024Volume=Project Professional 2024 - Volume,WNFMR-HK4R7-7FJVM-VQ3JC-76HF6,0,PerpetualVL2024"
+set "_OFCPRODID_ProPlusRetail=Office Professional Plus 2016,N3QMM-GKDT3-JQGX6-7X3MQ-4GBG3,1,Current"
+set "_OFCPRODID_ProPlus2019Volume=Office Professional Plus 2019 - Volume,T8YBN-4YV3X-KK24Q-QXBD7-T3C63,1,PerpetualVL2019"
+set "_OFCPRODID_ProPlus2019Retail=Office Professional Plus 2019,BN4XJ-R9DYY-96W48-YK8DM-MY7PY,1,Current"
+set "_OFCPRODID_ProPlus2021Volume=Office LTSC Professional Plus 2021 - Volume,RNHJY-DTFXW-HW9F8-4982D-MD2CW,1,PerpetualVL2021"
+set "_OFCPRODID_ProPlus2021Retail=Office LTSC Professional Plus 2021,8WXTP-MN628-KY44G-VJWCK-C7PCF,1,Current"
+set "_OFCPRODID_Standard2021Volume=Office LTSC Standard 2021 - Volume,2CJN4-C9XK2-HFPQ6-YH498-82TXH,1,PerpetualVL2021"
+set "_OFCPRODID_ProPlus2024Volume=Office LTSC Professional Plus 2024 - Volume,4YV2J-VNG7W-YGTP3-443TK-TF8CP,1,PerpetualVL2024"
+set "_OFCPRODID_ProPlus2024Retail=Office LTSC Professional Plus 2024,VWCNX-7FKBD-FHJYG-XBR4B-88KC6,1,Current"
+set "_OFCPRODID_Standard2024Volume=Office LTSC Standard 2024 - Volume,GVG6N-6WCHH-K2MVP-RQ78V-3J7GJ,1,PerpetualVL2024"
+set "_OFCPRODID_O365AppsBasicRetail=Microsoft 365 Apps Basic,3HYJN-9KG99-F8VG9-V3DT8-JFMHV,1,Current"
+set "_OFCPRODID_O365BusinessRetail=Microsoft 365 Apps for business,Y9NF9-M2QWD-FF6RJ-QJW36-RRF2T,1,Current"
+set "_OFCPRODID_O365ProPlusRetail=Microsoft 365 Apps for enterprise,H8DN8-Y2YP3-CR9JT-DHDR9-C7GP3,1,Current"
+set "_OFCPRODID_O365SmallBusPremRetail=Microsoft 365 Small Business Premium,2QCNB-RMDKJ-GC8PB-7QGQV-7QTQJ,1,Current"
+set "_OFCPRODID_ProjectPro2024Volume=Project Professional 2024 - Volume,WNFMR-HK4R7-7FJVM-VQ3JC-76HF6,0,PerpetualVL2024"
 
-if /i "%MODE%"=="activate" goto :DoActivate
+if /i "%COMMAND%"=="activate" goto :DoActivate
 
-set "RAW=!%PROD_ID%!"
+set "RAW=!_OFCPRODID_%PRODID%!"
 for /f "tokens=1,2,3,4 delims=," %%A in ("!RAW!") do (
     set "PROD_NAME=%%A"
     set "PIDKEY=%%B"
@@ -40,6 +40,7 @@ if errorlevel 1 exit /b 1
 set "XML_FILE=%~dp0config.xml"
 
 if "%DEBUG%"=="1" (
+    echo PRODID=%PRODID%
     echo PROD_NAME=%PROD_NAME%
     echo PIDKEY=%PIDKEY%
     echo PROD_SUITE=%PROD_SUITE%
@@ -47,8 +48,8 @@ if "%DEBUG%"=="1" (
     echo XML_FILE=%XML_FILE%
 )
 
-if /i "%MODE%"=="download" goto :DoDownload
-if /i "%MODE%"=="install"  goto :DoInstall
+if /i "%COMMAND%"=="download" goto :DoDownload
+if /i "%COMMAND%"=="install"  goto :DoInstall
 
 goto :Usage
 
@@ -57,17 +58,13 @@ echo.
 echo 사용법:
 echo   officedt.bat activate            Microsoft Activation Scripts (MAS) 실행
 echo   officedt.bat download ^<prodcut^>  오프라인 설치 파일 다운로드
-echo   officedt.bat install ^<prodcut^>   오프라인/온라인 설치
+echo   officedt.bat install  ^<prodcut^>  오프라인/온라인 설치
 echo.
 echo   prodcut 목록:
-for /f "tokens=1,2,3,4,5 delims==," %%A in ('set') do (
-    if not "%%C"=="" (
-        echo %%C| findstr /r /C:"^.....-.....-.....-.....-.....$" >nul && (
-            set "COL=%%A                         "
-            set "COL=!COL:~0,25!"
-            echo         !COL! %%B
-        )
-    )
+for /f "tokens=1,2,3,4,5 delims==," %%A in ('set ^| findstr /R "^_OFCPRODID_"') do (
+    set "COL=%%A                         "
+    set "COL=!COL:~11,25!"
+    echo         !COL! %%B
 )
 exit /b 1
 
@@ -95,7 +92,7 @@ exit /b 0
 echo [INFO] 다운로드용 XML 생성 중: %XML_FILE%
 
 del "%XML_FILE%" >nul 2>&1
-call :GenXmlOffice "%XML_FILE%" "%PROD_ID%" "%PROD_CHANNEL%" "%PROD_SUITE%" "" "" "" "False"
+call :GenXmlOffice "%XML_FILE%" "%PRODID%" "%PROD_CHANNEL%" "%PROD_SUITE%" "" "" "" "False"
 
 echo [INFO] %PROD_NAME% 다운로드를 시작합니다...
 type "%XML_FILE%"
@@ -114,8 +111,7 @@ choice /c YN /n /m "기본 PIDKEY(%PIDKEY%)를 설치 시 적용하겠습니까?
 
 if errorlevel 2 (
     set "PIDKEY="
-    set /p "INPUT=새 PIDKEY 입력 (Enter=미설정): "
-    if not "!INPUT!"=="" set "PIDKEY=!INPUT!"
+    set /p "PIDKEY=새 PIDKEY 입력 (Enter=미설정): "
 )
 
 set "FOUND_VER="
@@ -128,12 +124,11 @@ if exist "%SRC_DIR%\Office\Data" (
 if defined FOUND_VER (
     echo [INFO] 로컬 버전 폴더 감지: !FOUND_VER!
     echo [INFO] XML 생성 중 ^(오프라인 설치^): %XML_FILE%
-
-    call :GenXmlOffice "%XML_FILE%" "%PROD_ID%" "%PROD_CHANNEL%" "%PROD_SUITE%" "%PIDKEY%" "%SRC_DIR%" "!FOUND_VER!" "False"
+    call :GenXmlOffice "%XML_FILE%" "%PRODID%" "%PROD_CHANNEL%" "%PROD_SUITE%" "%PIDKEY%" "%SRC_DIR%" "!FOUND_VER!" "False"
 ) else (
     echo [INFO] 로컬 Office\Data 버전 폴더를 찾을 수 없습니다.
     echo [INFO] XML 생성 중 ^(온라인 다운로드 설치^): %XML_FILE%
-    call :GenXmlOffice "%XML_FILE%" "%PROD_ID%" "%PROD_CHANNEL%" "%PROD_SUITE%" "%PIDKEY%" "" "" "True"
+    call :GenXmlOffice "%XML_FILE%" "%PRODID%" "%PROD_CHANNEL%" "%PROD_SUITE%" "%PIDKEY%" "" "" "True"
 )
 
 echo [INFO] %PROD_NAME% 설치를 시작합니다...
