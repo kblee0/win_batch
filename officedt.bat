@@ -18,8 +18,8 @@ if /i "%MODE%"=="activate" goto :DoActivate
 if not defined PROD goto :Usage
 
 set "CHANNEL="
-for %%A in (%OFFICE_SUITE_LIST%) do if "%%A"=="%PROD%" set "OFFICE_SUITE=1" && set "CHANNEL=Current" && echo %PROD% | findstr /R "[0-9][0-9][0-9][0-9]Volume">nul && set "CHANNEL=PerpetualVL%PROD:~-10,4%"
-for %%A in (%OFFICE_ADDON_LIST%) do if "%%A"=="%PROD%" set "OFFICE_SUITE=0" && set "CHANNEL=Current" && echo %PROD% | findstr /R "[0-9][0-9][0-9][0-9]Volume">nul && set "CHANNEL=PerpetualVL%PROD:~-10,4%"
+for %%A in (%OFFICE_SUITE_LIST%) do if "%%A"=="%PROD%" set "OFFICE_SUITE=1" && set "CHANNEL=Current" && echo %PROD%| findstr /R /C:"[0-9][0-9][0-9][0-9]Volume$">nul && set "CHANNEL=PerpetualVL%PROD:~-10,4%"
+for %%A in (%OFFICE_ADDON_LIST%) do if "%%A"=="%PROD%" set "OFFICE_SUITE=0" && set "CHANNEL=Current" && echo %PROD%| findstr /R /C:"[0-9][0-9][0-9][0-9]Volume$">nul && set "CHANNEL=PerpetualVL%PROD:~-10,4%"
 
 if not defined CHANNEL goto :Usage
 
@@ -72,8 +72,8 @@ echo [INFO] 다운로드용 XML 생성 중: %XML_FILE%
 del "%XML_FILE%" >nul 2>&1
 call :GenXmlOffice "%XML_FILE%" "%PROD%" "%CHANNEL%" "%OFFICE_SUITE%" "" "" "False"
 
-echo [INFO] %PROD% 다운로드를 시작합니다...
-"%SETUP_EXE%" /download "%XML_FILE%"
+echo [INFO] %PROD%,%CHANNEL% 다운로드를 시작합니다...
+echo DDD "%SETUP_EXE%" /download "%XML_FILE%"
 set "RC=%ERRORLEVEL%"
 echo [INFO] 다운로드 종료 코드: %RC%
 exit /b %RC%
@@ -100,8 +100,8 @@ if defined FOUND_VER (
     call :GenXmlOffice "%XML_FILE%" "%PROD%" "%CHANNEL%" "%OFFICE_SUITE%" "" "" "True"
 )
 
-echo [INFO] %PROD% 설치를 시작합니다...
-"%SETUP_EXE%" /configure "%XML_FILE%"
+echo [INFO] %PROD%,%CHANNEL% 설치를 시작합니다...
+echo DDDD "%SETUP_EXE%" /configure "%XML_FILE%"
 set "RC=%ERRORLEVEL%"
 echo [INFO] 설치 종료 코드: %RC%
 exit /b %RC%
