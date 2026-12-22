@@ -2,6 +2,8 @@
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
 
+:: Main
+:main
 set "COMMAND=%~1"
 set "PID=%~2"
 call :initOfficeProdList
@@ -28,6 +30,26 @@ goto :Usage
 exit /b 1
 
 ::--------------------------------------------------------------------------
+:Usage
+echo.
+echo Usage:
+echo     officedt.bat activate
+echo     officedt.bat ^<download^|install^> ^<product id^>
+echo.
+echo command:
+echo     activate  Microsoft Activation Scripts (MAS) 실행
+echo     download  오프라인 설치 파일 다운로드
+echo     install   오프라인/온라인 설치
+echo.
+echo product id:
+for /L %%i in (1,1,%OPROD_CNT%) do (
+    set "PRTPID=!OPROD[%%i].PID!                         "
+	echo     !PRTPID:~,25! !OPROD[%%i].NAME!
+)
+echo.
+exit /b 1
+
+
 :DoActivate
 powershell -NoProfile -Command "irm https://get.activated.win | iex"
 exit /b 0
@@ -92,25 +114,6 @@ echo [INFO] 설치 종료 코드: %RC%
 exit /b %RC%
 
 ::--------------------------------------------------------------------------
-:Usage
-echo.
-echo Usage:
-echo     officedt.bat activate
-echo     officedt.bat ^<download^|install^> ^<product id^>
-echo.
-echo command:
-echo     activate  Microsoft Activation Scripts (MAS) 실행
-echo     download  오프라인 설치 파일 다운로드
-echo     install   오프라인/온라인 설치
-echo.
-echo product id:
-for /L %%i in (1,1,%OPROD_CNT%) do (
-    set "PRTPID=!OPROD[%%i].PID!                         "
-	echo     !PRTPID:~,25! !OPROD[%%i].NAME!
-)
-echo.
-exit /b 1
-
 :CheckSetup
 set "SETUP_EXE=%~dp0setup.exe"
 
