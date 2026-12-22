@@ -179,6 +179,8 @@ exit /b 0
 
 :initOfficeProdList
 set OPROD_CNT=0
+::                      PID                    KEY                       SUITE CHANNEL         NAME
+::                      ---------------------- ----------------------------- - --------------- ---------------------------------------------
 call :addOfficeProdList ProPlusRetail          N3QMM-GKDT3-JQGX6-7X3MQ-4GBG3 1 Current         "Office Professional Plus 2016"
 call :addOfficeProdList ProPlus2019Volume      T8YBN-4YV3X-KK24Q-QXBD7-T3C63 1 PerpetualVL2019 "Office Professional Plus 2019 - Volume"
 call :addOfficeProdList ProPlus2019Retail      BN4XJ-R9DYY-96W48-YK8DM-MY7PY 1 Current         "Office Professional Plus 2019"
