@@ -162,7 +162,7 @@ if not "!CFG_VER!"=="" set "VER_ATTR= Version="!CFG_VER!""
 
 (
 echo ^<Configuration^>
-echo   ^<Add OfficeClientEdition="64" PROD_CHANNEL="!CFG_PROD_CHANNEL!"!SRC_ATTR!!VER_ATTR! AllowCdnFallback="!CFG_FALLBACK!"^>
+echo   ^<Add OfficeClientEdition="64" Channel="!CFG_PROD_CHANNEL!"!SRC_ATTR!!VER_ATTR! AllowCdnFallback="!CFG_FALLBACK!"^>
 echo     ^<Product !PROD_ATTR!^>
 echo       ^<Language ID="ko-kr" /^>
 if "!CFG_IS_SUITE!"=="1" (
