@@ -167,7 +167,7 @@ if ($Unmount) {
 
         Dismount-DiskImage `
             -ImagePath $ImagePath `
-            -ErrorAction Stop
+            -ErrorAction Stop | Out-Null
 
         Write-Output "언마운트 완료."
         exit 0
@@ -254,6 +254,15 @@ try {
     # 기존 마운트 제거
     Remove-AllPartitionAccessPaths $partition
 
+    # 대상 디렉터리에 이전 마운트 포인트(재파스 포인트)가 남아 있으면 해제
+    if ($target -notmatch '^[A-Za-z]:\\$') {
+        $targetItem = Get-Item -LiteralPath $target.TrimEnd('\') -Force -ErrorAction SilentlyContinue
+        if ($targetItem -and ($targetItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+            Write-Output "기존 마운트 포인트 해제 중: $target"
+            & mountvol.exe $target /D 2>&1 | Out-Null
+        }
+    }
+
     for ($attempt = 1; $attempt -le 5; $attempt++) {
         try {
             Add-PartitionAccessPath `
@@ -280,7 +289,7 @@ catch {
     if ($didMount) {
         Dismount-DiskImage `
             -ImagePath $ImagePath `
-            -ErrorAction SilentlyContinue
+            -ErrorAction SilentlyContinue | Out-Null
     }
     exit 1
 }
