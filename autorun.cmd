@@ -1,19 +1,15 @@
 @echo off
 if "%~1" == "-i" Reg.exe add "HKCU\SOFTWARE\Microsoft\Command Processor" /v "AutoRun" /t REG_SZ /d %~dpnx0 /f
 
-SET PATH=%PATH%;C:\home\bin;C:\home\local\bin;C:\home\proj\win_batch
+SET PATH=%PATH%;C:\home\bin;C:\home\bin\shim;C:\home\local\bin;C:\home\proj\win_batch
 
 doskey alias = IF "$1" == "" (doskey /MACROS) ELSE (doskey $*)
-doskey cat = type $*
 doskey cd = cd /d $*
 doskey cdhome = cd %USERPROFILE%
 doskey clear = cls
-doskey cp = copy $*
-doskey env = set $*
 doskey history = doskey /history
 doskey kill = taskkill /PID $*
-doskey ll = dir $* /w
-doskey ls = dir $*
+doskey ll = ls -al $*
 doskey pshell=powershell -NoProfile -ExecutionPolicy Bypass -File $*
 doskey spshell=gsudo powershell -NoProfile -ExecutionPolicy Bypass -File $*
 doskey setpub=gsudo powershell -NoProfile -ExecutionPolicy Bypass -File C:\home\proj\win_batch\Set-FolderEveryone.ps1 $*
@@ -22,10 +18,7 @@ doskey vcreate=gsudo powershell -NoProfile -ExecutionPolicy Bypass -File c:\home
 doskey vresize=gsudo powershell -NoProfile -ExecutionPolicy Bypass -File c:\home\proj\win_batch\VHD-Resize.ps1 $*
 doskey pyvenv=C:\home\dev\pyenv\venv.bat
 
-doskey mv = move $*
 doskey ps = tasklist $*
-doskey pwd = cd
-doskey rm = del $*
 
 doskey rcopy=if "$2"=="" (echo Usage: rcopy SRC DST) else robocopy "$1" "$2" /E /SJ /SL /MT:32 /COPY:DAT /DCOPY:DAT /R:1 /W:1 /NFL /NDL /NP
 doskey rsync=if "$2"=="" (echo Usage: rsync SRC DST) else robocopy "$1" "$2" /MIR /SJ /SL /MT:32 /COPY:DAT /DCOPY:DAT /R:1 /W:1 /NFL /NDL /NP

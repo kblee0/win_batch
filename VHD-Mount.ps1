@@ -1,33 +1,39 @@
-<#
+ï»¿<#
 .SYNOPSIS
-    VHD/VHDX °¡»ó µğ½ºÅ© ¸¶¿îÆ®/¾ğ¸¶¿îÆ® ½ºÅ©¸³Æ®
+    VHD/VHDX ê°€ìƒ ë””ìŠ¤í¬ ë§ˆìš´íŠ¸/ì–¸ë§ˆìš´íŠ¸ ìŠ¤í¬ë¦½íŠ¸
 
-USAGE
-    VHD-Mount.ps1 [-r] <Image Path> <Mount Path>
-    VHD-Mount.ps1 -u <Image Path>
+.DESCRIPTION
+    VHD/VHDX ì´ë¯¸ì§€ë¥¼ ë“œë¼ì´ë¸Œ ë¬¸ì ë˜ëŠ” NTFS ë””ë ‰í„°ë¦¬ì— ë§ˆìš´íŠ¸í•˜ê±°ë‚˜ ì–¸ë§ˆìš´íŠ¸í•©ë‹ˆë‹¤.
 
-EXAMPLES
+.EXAMPLE
     .\VHD-Mount.ps1 D:\img\data.vhdx D:
-    .\VHD-Mount.ps1 D:\img\data.vhdx D:\
+.EXAMPLE
     .\VHD-Mount.ps1 D:\img\data.vhdx C:\Mount\Data
+.EXAMPLE
     .\VHD-Mount.ps1 -r D:\img\data.vhdx M:
+.EXAMPLE
     .\VHD-Mount.ps1 -u D:\img\data.vhdx
 #>
 
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Mount')]
 param(
     [Parameter(Position = 0)]
     [string]$ImagePath,
 
-    [Parameter(Position = 1)]
+    [Parameter(ParameterSetName = 'Mount', Position = 1)]
     [string]$TargetPath,
 
-    [switch]$u,
-    [switch]$r
+    [Parameter(ParameterSetName = 'Unmount')]
+    [Alias('u')]
+    [switch]$Unmount,
+
+    [Parameter(ParameterSetName = 'Mount')]
+    [Alias('r')]
+    [switch]$ReadOnly
 )
 
 # ---------------------------------------------------------
-# °ü¸®ÀÚ ±ÇÇÑ È®ÀÎ
+# ê´€ë¦¬ì ê¶Œí•œ í™•ì¸
 # ---------------------------------------------------------
 if (-not (
     New-Object Security.Principal.WindowsPrincipal(
@@ -35,15 +41,14 @@ if (-not (
     )
 ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
 
-    Write-Host "`n[¿À·ù] °ü¸®ÀÚ ±ÇÇÑÀÌ ÇÊ¿äÇÕ´Ï´Ù.`n" -ForegroundColor Red
+    Write-Host "`n[ì˜¤ë¥˜] ê´€ë¦¬ì ê¶Œí•œì´ í•„ìš”í•©ë‹ˆë‹¤.`n" -ForegroundColor Red
     exit 1
 }
 
 # ---------------------------------------------------------
-# »ç¿ë¹ı Ãâ·Â
+# ì‚¬ìš©ë²• ì¶œë ¥
 # ---------------------------------------------------------
 function Show-Usage {
-
     Write-Host @"
 
 Usage:
@@ -51,12 +56,11 @@ Usage:
   VHD-Mount.ps1 -u <Image Path>
 
 Options:
-  -r    ReadOnly ¸ğµå
-  -u    ¾ğ¸¶¿îÆ®
+  -r, -ReadOnly    ReadOnly ëª¨ë“œ
+  -u, -Unmount     ì–¸ë§ˆìš´íŠ¸
 
 Examples:
   .\VHD-Mount.ps1 D:\img\data.vhdx D:
-  .\VHD-Mount.ps1 D:\img\data.vhdx D:\
   .\VHD-Mount.ps1 D:\img\data.vhdx C:\Mount\Data
   .\VHD-Mount.ps1 -r D:\img\data.vhdx M:
   .\VHD-Mount.ps1 -u D:\img\data.vhdx
@@ -66,7 +70,7 @@ Examples:
 }
 
 # ---------------------------------------------------------
-# AccessPath Á¦°Å
+# AccessPath ì œê±°
 # ---------------------------------------------------------
 function Remove-AllPartitionAccessPaths {
     param(
@@ -75,76 +79,120 @@ function Remove-AllPartitionAccessPaths {
     )
 
     foreach ($path in $Partition.AccessPaths) {
-        # GUID Volume °æ·Î Á¦¿Ü
-        if ($path -like "\\*") {
+        # GUID Volume ê²½ë¡œ ì œì™¸
+        if ($path -match '^\\\\\?\\Volume\{') {
             continue
         }
-        Remove-PartitionAccessPath `
-            -DiskNumber $Partition.DiskNumber `
-            -PartitionNumber $Partition.PartitionNumber `
-            -AccessPath $path `
-            -Confirm:$false `
-            -ErrorAction SilentlyContinue
+        try {
+            Remove-PartitionAccessPath `
+                -DiskNumber $Partition.DiskNumber `
+                -PartitionNumber $Partition.PartitionNumber `
+                -AccessPath $path `
+                -Confirm:$false `
+                -ErrorAction Stop
+        }
+        catch {
+            Write-Warning "ê¸°ì¡´ ì•¡ì„¸ìŠ¤ ê²½ë¡œ ì œê±° ì‹¤íŒ¨ ($path): $_"
+        }
     }
 }
 
 # ---------------------------------------------------------
-# ÆÄ¶ó¹ÌÅÍ °ËÁõ
+# ë§ˆìš´íŠ¸ ëŒ€ìƒ ê²½ë¡œ ê²€ì¦ ë° ì •ê·œí™”
+# ---------------------------------------------------------
+function Resolve-MountTarget {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Path
+    )
+
+    $trimmed = $Path.TrimEnd('\')
+
+    if ($trimmed -match '^[A-Za-z]:$') {
+        $driveRoot = "$($trimmed.ToUpper())\"
+        if (Test-Path -LiteralPath $driveRoot) {
+            throw "ë“œë¼ì´ë¸Œ ë¬¸ì '$($trimmed.ToUpper())'ëŠ” ì´ë¯¸ ì‚¬ìš© ì¤‘ì…ë‹ˆë‹¤."
+        }
+        return $driveRoot
+    }
+
+    if (-not (Test-Path -LiteralPath $trimmed -PathType Container)) {
+        throw "ë§ˆìš´íŠ¸ í¬ì¸íŠ¸ ë””ë ‰í„°ë¦¬ë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤: $Path"
+    }
+
+    $resolved = (Resolve-Path -LiteralPath $trimmed -ErrorAction Stop).Path
+    return "$($resolved.TrimEnd('\'))\"
+}
+
+# ---------------------------------------------------------
+# íŒŒë¼ë¯¸í„° ê²€ì¦
 # ---------------------------------------------------------
 if ([string]::IsNullOrWhiteSpace($ImagePath)) {
     Show-Usage
 }
 
-if (-not $u -and [string]::IsNullOrWhiteSpace($TargetPath)) {
+if (-not $Unmount -and [string]::IsNullOrWhiteSpace($TargetPath)) {
     Show-Usage
 }
 
 # ---------------------------------------------------------
-# VHD °æ·Î È®ÀÎ
+# VHD ê²½ë¡œ í™•ì¸
 # ---------------------------------------------------------
+if (-not (Test-Path -LiteralPath $ImagePath -PathType Leaf)) {
+    Write-Host "`n[ì˜¤ë¥˜] VHD íŒŒì¼ì„ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤:`n$ImagePath`n" -ForegroundColor Red
+    exit 1
+}
+
 try {
-    $ImagePath = (Resolve-Path $ImagePath -ErrorAction Stop).Path
+    $ImagePath = (Resolve-Path -LiteralPath $ImagePath -ErrorAction Stop).Path
 }
 catch {
-    Write-Host "`n[¿À·ù] VHD ÆÄÀÏÀ» Ã£À» ¼ö ¾ø½À´Ï´Ù:`n$ImagePath`n" -ForegroundColor Red
+    Write-Host "`n[ì˜¤ë¥˜] VHD ê²½ë¡œ í™•ì¸ ì‹¤íŒ¨:`n$_`n" -ForegroundColor Red
     exit 1
 }
 
 # ---------------------------------------------------------
-# ¾ğ¸¶¿îÆ®
+# ì–¸ë§ˆìš´íŠ¸
 # ---------------------------------------------------------
-if ($u) {
+if ($Unmount) {
     try {
-        Write-Host "$ImagePath ¾ğ¸¶¿îÆ® Áß..." -ForegroundColor Cyan
+        Write-Host "$ImagePath ì–¸ë§ˆìš´íŠ¸ ì¤‘..." -ForegroundColor Cyan
 
         $img = Get-DiskImage -ImagePath $ImagePath -ErrorAction Stop
 
-        if ($img.Attached) {
-            $disk = $img | Get-Disk
-            foreach ($partition in (Get-Partition -DiskNumber $disk.Number)) {
-                Remove-AllPartitionAccessPaths $partition
-            }
-            Dismount-DiskImage `
-                -ImagePath $ImagePath `
-                -ErrorAction Stop
+        if (-not $img.Attached) {
+            Write-Host "ì´ë¯¸ ì–¸ë§ˆìš´íŠ¸ëœ ìƒíƒœì…ë‹ˆë‹¤." -ForegroundColor Yellow
+            exit 0
         }
 
-        Write-Host "¾ğ¸¶¿îÆ® ¿Ï·á." -ForegroundColor Green
+        Dismount-DiskImage `
+            -ImagePath $ImagePath `
+            -ErrorAction Stop
+
+        Write-Host "ì–¸ë§ˆìš´íŠ¸ ì™„ë£Œ." -ForegroundColor Green
         exit 0
     }
     catch {
-        Write-Host "[¿À·ù] $_`n" -ForegroundColor Red
+        Write-Host "[ì˜¤ë¥˜] $_`n" -ForegroundColor Red
         exit 1
     }
 }
 
 # ---------------------------------------------------------
-# ¸¶¿îÆ®
+# ë§ˆìš´íŠ¸
 # ---------------------------------------------------------
-try {
-    $accessMode = if ($r) { "ReadOnly" } else { "ReadWrite" }
+$didMount = $false
 
-    Write-Host "'$ImagePath'¿¡ ¸¶¿îÆ® Áß ($accessMode)..." -ForegroundColor Cyan
+try {
+    $target = Resolve-MountTarget -Path $TargetPath
+    $accessMode = if ($ReadOnly) { "ReadOnly" } else { "ReadWrite" }
+
+    $existing = Get-DiskImage -ImagePath $ImagePath -ErrorAction Stop
+    if ($existing.Attached) {
+        throw "ì´ë¯¸ ë§ˆìš´íŠ¸ëœ ì´ë¯¸ì§€ì…ë‹ˆë‹¤. ë¨¼ì € ì–¸ë§ˆìš´íŠ¸(-u)í•˜ì„¸ìš”."
+    }
+
+    Write-Host "'$ImagePath' -> '$target' ë§ˆìš´íŠ¸ ì¤‘ ($accessMode)..." -ForegroundColor Cyan
 
     $diskImage = Mount-DiskImage `
         -ImagePath $ImagePath `
@@ -152,35 +200,28 @@ try {
         -NoDriveLetter `
         -PassThru `
         -ErrorAction Stop
+    $didMount = $true
 
-    $disk = $diskImage | Get-Disk
+    $disk = $diskImage | Get-Disk -ErrorAction Stop
 
-    $partition = Get-Partition -DiskNumber $disk.Number |
-        Where-Object Type -eq "Basic" |
+    $excludedTypes = @(
+        'Reserved', 'System', 'Recovery', 'Unknown',
+        'Extended', 'XINT13 Extended', 'LDM Metadata'
+    )
+
+    $partition = Get-Partition -DiskNumber $disk.Number -ErrorAction Stop |
+        Where-Object {
+            ($_.Type -notin $excludedTypes) -and
+            ($_ | Get-Volume -ErrorAction SilentlyContinue)
+        } |
         Select-Object -First 1
 
     if (-not $partition) {
-        throw "Basic ÆÄÆ¼¼ÇÀ» Ã£À» ¼ö ¾ø½À´Ï´Ù."
+        throw "ë§ˆìš´íŠ¸í•  ìˆ˜ ìˆëŠ” ë°ì´í„° íŒŒí‹°ì…˜ì„ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤."
     }
 
-    # ±âÁ¸ ¸¶¿îÆ® Á¦°Å
+    # ê¸°ì¡´ ë§ˆìš´íŠ¸ ì œê±°
     Remove-AllPartitionAccessPaths $partition
-    
-    # TargetPath Ã³¸®
-    $target = $TargetPath
-    if($target -notmatch '^[A-Za-z]:$') {
-        try {
-            $target = (Resolve-Path $target -ErrorAction Stop).Path
-        }
-        catch {
-            Write-Host "[¿À·ù] ¸¶¿îÆ® Æ÷ÀÎÆ®¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù: $_" -ForegroundColor Red
-            if ($diskImage) {
-                Dismount-DiskImage -ImagePath $ImagePath -ErrorAction SilentlyContinue | Out-Null
-            }
-            exit 1
-        }
-    }
-    $target += "\"
 
     Add-PartitionAccessPath `
         -DiskNumber $partition.DiskNumber `
@@ -188,11 +229,12 @@ try {
         -AccessPath $target `
         -ErrorAction Stop
 
-    Write-Host "¸¶¿îÆ® ¿Ï·á.`n" -ForegroundColor Green
+    Write-Host "ë§ˆìš´íŠ¸ ì™„ë£Œ.`n" -ForegroundColor Green
+    exit 0
 }
 catch {
-    Write-Host "[¿À·ù] $_" -ForegroundColor Red
-    if ($diskImage) {
+    Write-Host "[ì˜¤ë¥˜] $_" -ForegroundColor Red
+    if ($didMount) {
         Dismount-DiskImage `
             -ImagePath $ImagePath `
             -ErrorAction SilentlyContinue
