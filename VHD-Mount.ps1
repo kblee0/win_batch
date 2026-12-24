@@ -41,7 +41,7 @@ if (-not (
     )
 ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
 
-    Write-Host "`n[오류] 관리자 권한이 필요합니다.`n" -ForegroundColor Red
+    Write-Output "[오류] 관리자 권한이 필요합니다."
     exit 1
 }
 
@@ -49,7 +49,7 @@ if (-not (
 # 사용법 출력
 # ---------------------------------------------------------
 function Show-Usage {
-    Write-Host @"
+    Write-Output @"
 
 Usage:
   VHD-Mount.ps1 [-r] <Image Path> <Drive Letter | Mount Path>
@@ -92,7 +92,7 @@ function Remove-AllPartitionAccessPaths {
                 -ErrorAction Stop
         }
         catch {
-            Write-Warning "기존 액세스 경로 제거 실패 ($path): $_"
+            Write-Output "[경고] 기존 액세스 경로 제거 실패 ($path): $_"
         }
     }
 }
@@ -139,7 +139,7 @@ if (-not $Unmount -and [string]::IsNullOrWhiteSpace($TargetPath)) {
 # VHD 경로 확인
 # ---------------------------------------------------------
 if (-not (Test-Path -LiteralPath $ImagePath -PathType Leaf)) {
-    Write-Host "`n[오류] VHD 파일을 찾을 수 없습니다:`n$ImagePath`n" -ForegroundColor Red
+    Write-Output "[오류] VHD 파일을 찾을 수 없습니다: $ImagePath"
     exit 1
 }
 
@@ -147,7 +147,7 @@ try {
     $ImagePath = (Resolve-Path -LiteralPath $ImagePath -ErrorAction Stop).Path
 }
 catch {
-    Write-Host "`n[오류] VHD 경로 확인 실패:`n$_`n" -ForegroundColor Red
+    Write-Output "[오류] VHD 경로 확인 실패: $_"
     exit 1
 }
 
@@ -156,12 +156,12 @@ catch {
 # ---------------------------------------------------------
 if ($Unmount) {
     try {
-        Write-Host "$ImagePath 언마운트 중..." -ForegroundColor Cyan
+        Write-Output "$ImagePath 언마운트 중..."
 
         $img = Get-DiskImage -ImagePath $ImagePath -ErrorAction Stop
 
         if (-not $img.Attached) {
-            Write-Host "이미 언마운트된 상태입니다." -ForegroundColor Yellow
+            Write-Output "이미 언마운트된 상태입니다."
             exit 0
         }
 
@@ -169,7 +169,7 @@ if ($Unmount) {
             -ImagePath $ImagePath `
             -ErrorAction Stop
 
-        Write-Host "언마운트 완료." -ForegroundColor Green
+        Write-Output "언마운트 완료."
         exit 0
     }
     catch {
@@ -192,7 +192,7 @@ try {
         throw "이미 마운트된 이미지입니다. 먼저 언마운트(-u)하세요."
     }
 
-    Write-Host "'$ImagePath' -> '$target' 마운트 중 ($accessMode)..." -ForegroundColor Cyan
+    Write-Output "'$ImagePath' -> '$target' 마운트 중 ($accessMode)..."
 
     $diskImage = Mount-DiskImage `
         -ImagePath $ImagePath `
@@ -211,6 +211,7 @@ try {
     $deadline = (Get-Date).AddSeconds(5)
     $disk = $null
     $partition = $null
+    $retryCount = 0
 
     while ($true) {
         $refreshed = Get-DiskImage -ImagePath $ImagePath -ErrorAction SilentlyContinue
@@ -237,6 +238,8 @@ try {
         if ((Get-Date) -ge $deadline) {
             break
         }
+        $retryCount++
+        Write-Output "[재시도 #$retryCount] 디스크/파티션/볼륨 준비 대기 중... ($ImagePath)"
         Start-Sleep -Milliseconds 300
     }
 
@@ -264,11 +267,12 @@ try {
             if ($attempt -eq 5) {
                 throw
             }
+            Write-Output "[재시도 #$attempt] 마운트 경로 연결 재시도 중 ($target): $_"
             Start-Sleep -Milliseconds 300
         }
     }
 
-    Write-Host "마운트 완료.`n" -ForegroundColor Green
+    Write-Output "마운트 완료."
     exit 0
 }
 catch {
