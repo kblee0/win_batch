@@ -173,7 +173,7 @@ if ($Unmount) {
         exit 0
     }
     catch {
-        Write-Host "[오류] $_`n" -ForegroundColor Red
+        Write-Output "[오류] $_"
         exit 1
     }
 }
@@ -202,19 +202,47 @@ try {
         -ErrorAction Stop
     $didMount = $true
 
-    $disk = $diskImage | Get-Disk -ErrorAction Stop
-
     $excludedTypes = @(
         'Reserved', 'System', 'Recovery', 'Unknown',
         'Extended', 'XINT13 Extended', 'LDM Metadata'
     )
 
-    $partition = Get-Partition -DiskNumber $disk.Number -ErrorAction Stop |
-        Where-Object {
-            ($_.Type -notin $excludedTypes) -and
-            ($_ | Get-Volume -ErrorAction SilentlyContinue)
-        } |
-        Select-Object -First 1
+    # 부팅 직후 PnP/Storage 초기화 지연에 대비해 디스크·파티션·볼륨 준비까지 폴링
+    $deadline = (Get-Date).AddSeconds(5)
+    $disk = $null
+    $partition = $null
+
+    while ($true) {
+        $refreshed = Get-DiskImage -ImagePath $ImagePath -ErrorAction SilentlyContinue
+        if ($refreshed -and $refreshed.Attached -and ($null -ne $refreshed.Number)) {
+            $disk = Get-Disk -Number $refreshed.Number -ErrorAction SilentlyContinue
+        }
+        elseif ($diskImage) {
+            $disk = $diskImage | Get-Disk -ErrorAction SilentlyContinue
+        }
+
+        if ($disk) {
+            $partition = Get-Partition -DiskNumber $disk.Number -ErrorAction SilentlyContinue |
+                Where-Object {
+                    ($_.Type -notin $excludedTypes) -and
+                    ($_ | Get-Volume -ErrorAction SilentlyContinue)
+                } |
+                Select-Object -First 1
+
+            if ($partition) {
+                break
+            }
+        }
+
+        if ((Get-Date) -ge $deadline) {
+            break
+        }
+        Start-Sleep -Milliseconds 300
+    }
+
+    if (-not $disk) {
+        throw "마운트된 가상 디스크($ImagePath)의 디스크 정보를 가져올 수 없습니다."
+    }
 
     if (-not $partition) {
         throw "마운트할 수 있는 데이터 파티션을 찾을 수 없습니다."
@@ -223,17 +251,28 @@ try {
     # 기존 마운트 제거
     Remove-AllPartitionAccessPaths $partition
 
-    Add-PartitionAccessPath `
-        -DiskNumber $partition.DiskNumber `
-        -PartitionNumber $partition.PartitionNumber `
-        -AccessPath $target `
-        -ErrorAction Stop
+    for ($attempt = 1; $attempt -le 5; $attempt++) {
+        try {
+            Add-PartitionAccessPath `
+                -DiskNumber $partition.DiskNumber `
+                -PartitionNumber $partition.PartitionNumber `
+                -AccessPath $target `
+                -ErrorAction Stop
+            break
+        }
+        catch {
+            if ($attempt -eq 5) {
+                throw
+            }
+            Start-Sleep -Milliseconds 300
+        }
+    }
 
     Write-Host "마운트 완료.`n" -ForegroundColor Green
     exit 0
 }
 catch {
-    Write-Host "[오류] $_" -ForegroundColor Red
+    Write-Output "[오류] $_"
     if ($didMount) {
         Dismount-DiskImage `
             -ImagePath $ImagePath `
